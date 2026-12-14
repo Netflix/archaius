@@ -23,21 +23,18 @@ public class MethodInvoker<T> extends DefaultPropertyListener<T> {
     private final Object obj;
     
     public MethodInvoker(Object obj, String methodName) {
-        this.method = getMethodWithOneParameter(obj);
+        this.method = getMethodWithOneParameter(obj, methodName);
         this.obj    = obj;
     }
     
-    private static Method getMethodWithOneParameter(Object obj) {
-        Method[] methods = obj.getClass().getMethods();
-        if (methods.length > 0) {
-            for (Method method : methods) {
-                if (method.getParameterCount() == 1) {
-                    return method;
-                }
+    private static Method getMethodWithOneParameter(Object obj, String methodName) {
+        for (Method method : obj.getClass().getMethods()) {
+            if (method.getParameterCount() == 1 && method.getName().equals(methodName)) {
+                return method;
             }
-            throw new IllegalArgumentException("Method with one argument does not exist");
         }
-        throw new IllegalArgumentException("Method does not exit");
+        throw new IllegalArgumentException(
+                "Method '" + methodName + "' with one argument does not exist on " + obj.getClass().getName());
     }
     
     @Override
