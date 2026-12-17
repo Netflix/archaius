@@ -151,7 +151,7 @@ public class ConfigMapper {
                 // Or from builder
                 //  Ex.  withTimeout => timeout
                 else if (name.startsWith("with") && name.length() > 4) {
-                    name = name.substring(4,1).toLowerCase() + name.substring(5);
+                    name = name.substring(4,5).toLowerCase() + name.substring(5);
                 }
                 else {
                     continue;
