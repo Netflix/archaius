@@ -5,6 +5,7 @@ import com.google.common.collect.Sets;
 import com.netflix.archaius.Layers;
 import com.netflix.archaius.api.Config;
 import com.netflix.archaius.api.ConfigListener;
+import com.netflix.archaius.api.Layer;
 import com.netflix.archaius.api.PropertyDetails;
 import com.netflix.archaius.api.config.LayeredConfig;
 import com.netflix.archaius.api.config.SettableConfig;
@@ -159,6 +160,46 @@ public class DefaultLayeredConfigTest {
         
         config.removeConfig(Layers.RUNTIME, runtimeConfig.getName());
         assertEquals(appConfig.getName(), config.getRawProperty("propname"));
+    }
+
+    @Test
+    public void validateOverrideOrderForFarApartLayerOrders() {
+        Layer forcedLayer = Layer.of("forced", Integer.MIN_VALUE);
+
+        MapConfig forcedConfig = MapConfig.builder()
+                .put("propname", forcedLayer.getName())
+                .name(forcedLayer.getName())
+                .build();
+
+        MapConfig defaultConfig = MapConfig.builder()
+                .put("propname", Layers.DEFAULT.getName())
+                .name(Layers.DEFAULT.getName())
+                .build();
+
+        LayeredConfig config = new DefaultLayeredConfig();
+        config.addConfig(Layers.DEFAULT, defaultConfig);
+        config.addConfig(forcedLayer, forcedConfig);
+
+        assertEquals(forcedConfig.getName(), config.getRawProperty("propname"));
+    }
+
+    @Test
+    public void validateInsertionOrderForFarApartPositions() {
+        MapConfig lowestConfig = MapConfig.builder()
+                .put("propname", "lowest")
+                .name("lowest")
+                .build();
+
+        MapConfig highestConfig = MapConfig.builder()
+                .put("propname", "highest")
+                .name("highest")
+                .build();
+
+        LayeredConfig config = new DefaultLayeredConfig();
+        config.addConfig(Layers.LIBRARY, lowestConfig, Integer.MIN_VALUE);
+        config.addConfig(Layers.LIBRARY, highestConfig, Integer.MAX_VALUE);
+
+        assertEquals("highest", config.getRawProperty("propname"));
     }
 
     @Test
