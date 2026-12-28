@@ -194,13 +194,13 @@ public class DefaultLayeredConfig extends AbstractDependentConfig implements Lay
     
     private static final Comparator<LayerAndConfig> ByPriorityAndInsertionOrder = (LayerAndConfig o1, LayerAndConfig o2) -> {
         if (o1.layer != o2.layer) {
-            int result = o1.layer.getOrder() - o2.layer.getOrder();
+            int result = Integer.compare(o1.layer.getOrder(), o2.layer.getOrder());
             if (result != 0) {
                 return result;
             }
         }
         
-        return o2.internalOrder - o1.internalOrder;
+        return Integer.compare(o2.internalOrder, o1.internalOrder);
     };
 
     /**
